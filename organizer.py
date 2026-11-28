@@ -1,12 +1,11 @@
 from pathlib import Path
 import shutil
+from datetime import datetime
 
-#Указываю путь к папке, у меня это папка Загрузки
-source_dir = Path(r"C:\Users\Alhor\Downloads\TestSort")# добавил r перед строкой это = raw st
-#Указываю путь к новой папке
-# Словарь категорий и расширений
+source_dir = Path(r"C:\Users\Alhor\Downloads\TestSort")
+
 CATEGORIES = {
-    "Изображения": [".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp"],
+    "Изображения": [".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp.",".bmp",".tiff",".tif",".ico"],
     "Документы": [".pdf", ".docx", ".doc", ".txt", ".xlsx", ".pptx", ".csv"],
     "Архивы": [".zip", ".rar", ".7z", ".tar", ".gz"],
     "Видео": [".mp4", ".avi", ".mkv", ".mov"],
@@ -14,40 +13,50 @@ CATEGORIES = {
     "Программы": [".exe", ".msi"],
 }
 
-def organize_folder(folder_path: Path): #исправил двоеточие
-    #Проверяем наличие папки
+def log_action(message: str, log_file_path: Path):
+    """Запись сообщения в файл лога и дублирования его в консоль"""
+    print(message)
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with open(log_file_path, "a", encoding="utf-8") as f:
+        f.write(f"[{timestamp}] {message}\n")
+
+def get_category(file_ext: str) -> str:
+    """Возвращает название категории по расширению файла"""
+    for category, extensions in CATEGORIES.items():
+        if file_ext in extensions:
+            return category
+    return "Разное"
+
+def organize_folder(folder_path: Path):
     if not folder_path.exists():
-        print ("Указаная папка не найдена.")
+        print("Указанная папка не найдена.")
         return
 
-    #Перебираем все элементы в папке
-    for item in folder_path.iterdir():
-        #Пропускаем папки работа только с файлами
-        if item.is_dir():
-           continue
-           
-        #Получаем расширения фалов в нижнем ригистре(пример jpg.)
-        file_ext = item.suffix.lower()
-        moved = False
+    log_file = folder_path / "organizer_log.txt"
+    log_action(f"🚀 Начало сортировки папки: {folder_path}", log_file)
 
-        #Ищу подходящую категорию
-        for category, extensions in CATEGORIES.items():
-            if file_ext in extensions:
-                dest_folder = folder_path / category
-                #Создаю папку категории, если ее нет
-                dest_folder.mkdir(exist_ok=True)
-                #Перемещаю файлы в папку
-                shutil.move(str(item), str(dest_folder / item.name))
-                print(f"Перемещен: {item.name} -> {category}")
-                moved = True
-                break
-        # Если расширение не подошло нии под одну категорию , перемещаем в "Разное"
-        if not moved:
-            other_folder = folder_path / "Разное"
-            other_folder.mkdir(exist_ok=True)
-            shutil.move(str(item), str(other_folder / item.name))
-            print(f"Перемещен: {item.name} -> Разное")
+    for item in folder_path.iterdir():
+        if item.is_dir():
+            continue
+        if item.name == log_file.name:
+            continue
+        if item.name.startswith("~$"):
+            continue
+
+        file_ext = item.suffix.lower()
+        category = get_category(file_ext)  # ← Вызываем функцию
+        dest_folder = folder_path / category
+        dest_folder.mkdir(exist_ok=True)
+
+        try:
+            shutil.move(str(item), str(dest_folder / item.name))
+            log_action(f"✅ Успешно: '{item.name}' -> {category}", log_file)
+        except PermissionError:
+            log_action(f"⚠️ Ошибка доступа (файл занят или нет прав): '{item.name}'", log_file)
+        except Exception as e:
+            log_action(f"❌ Неизвестная ошибка с файлом '{item.name}': {e}", log_file)
+
+    log_action("🏁 Сортировка завершена!", log_file)
 
 if __name__ == "__main__":
     organize_folder(source_dir)
-    print("Сортировка завершена!")
