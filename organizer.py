@@ -1,8 +1,8 @@
 from pathlib import Path
 import shutil
 from datetime import datetime
+import argparse
 
-source_dir = Path(r"C:\Users\Alhor\Downloads\TestSort")
 
 CATEGORIES = {
     "Изображения": [".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp.",".bmp",".tiff",".tif",".ico"],
@@ -59,4 +59,15 @@ def organize_folder(folder_path: Path):
     log_action("🏁 Сортировка завершена!", log_file)
 
 if __name__ == "__main__":
+    #Создаю парсер аргумент
+    parser= argparse.ArgumentParser(description="Скрипт для сортировки файлов по категориям")
+
+    #Добовляю аргумент --path
+    parser.add_argument("--path", type=str, required=True, help="Путь к папке для сортировки")
+
+    #Читаем аргумент терминала
+    args = parser.parse_args()
+
+    # Передаем путь к функиции
+    source_dir = Path(args.path)
     organize_folder(source_dir)
