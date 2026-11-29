@@ -2,6 +2,7 @@ import os
 import httpx
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
+ALLOWED_USER_ID = 441981732 # <- Мой ID в Telegram
 
 # ⚠️ НИКОГДА не пиши токен прямо в код!
 # Читаем из переменной окружения:
@@ -21,6 +22,11 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def sort_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Обработчик команды /sort"""
+    # 🔒 Проверка прав доступа
+    if update.effective_user.id != ALLOWED_USER_ID:
+        await update.message.reply_text("⛔ У вас нет прав на эту команду.")
+        return
+    
     # Проверяем, что пользователь передал путь
     if not context.args:
         await update.message.reply_text(
