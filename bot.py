@@ -7,7 +7,7 @@ ALLOWED_USER_ID = 441981732 # <- Мой ID в Telegram
 # ⚠️ НИКОГДА не пиши токен прямо в код!
 # Читаем из переменной окружения:
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
-API_URL = "http://127.0.0.1:8000"
+API_URL = "https://Alhoren.pythonanywhere.com"
 
 if not TOKEN:
     raise RuntimeError("Не задана переменная окружения TELEGRAM_BOT_TOKEN")
